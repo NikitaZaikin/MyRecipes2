@@ -16,6 +16,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -80,10 +82,10 @@ fun RecipesListScreen(
             )
 
             Spacer(modifier = Modifier.height(20.dp))
+            val recipes by viewModel.recipes.collectAsState()
 
             LazyColumn {
-
-                items(viewModel.recipes) { recipe ->
+                items(recipes) { recipe ->
 
                     Card(
 

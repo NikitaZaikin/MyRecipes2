@@ -14,7 +14,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.example.myrecipes.model.Recipe
+import com.example.myrecipes.data.local.RecipeEntity
 import com.example.myrecipes.viewmodel.RecipeViewModel
 
 @Composable
@@ -227,7 +227,7 @@ fun AddRecipeScreen(
 
                         errorText = ""
 
-                        val recipe = Recipe(
+                        val recipe = RecipeEntity(
                             id = 0,
                             title = title,
                             ingredients = ingredients,

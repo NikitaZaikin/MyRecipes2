@@ -4,14 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -28,7 +22,9 @@ fun DetailsRecipeScreen(
     recipeId: Int
 ) {
 
-    val recipe = viewModel.getRecipeById(recipeId)
+    val recipe by viewModel
+        .getRecipeById(recipeId)
+        .collectAsState(initial = null)
 
     recipe?.let {
 
@@ -130,7 +126,7 @@ fun DetailsRecipeScreen(
 
                 onClick = {
 
-                    viewModel.deleteRecipe(it.id)
+                    viewModel.deleteRecipe(it)
 
                     navController.popBackStack()
                 },
@@ -148,6 +144,30 @@ fun DetailsRecipeScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
+            Button(
+
+                onClick = {
+
+                    navController.navigate(
+                        "edit/${it.id}"
+                    )
+                },
+
+                modifier = Modifier.fillMaxWidth(),
+
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF7C4DFF)
+                )
+
+            ) {
+
+                Text("Редагувати")
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Spacer(modifier = Modifier.height(12.dp))
+
             OutlinedButton(
 
                 onClick = {
@@ -160,6 +180,18 @@ fun DetailsRecipeScreen(
 
                 Text("Назад")
             }
+        }
+    } ?: run {
+
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = androidx.compose.ui.Alignment.Center
+        ) {
+
+            Text(
+                text = "Рецепт не знайдено",
+                color = Color.White
+            )
         }
     }
 }

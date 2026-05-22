@@ -1,59 +1,44 @@
 package com.example.myrecipes.viewmodel
 
-import androidx.compose.runtime.mutableStateListOf
 import androidx.lifecycle.ViewModel
-import com.example.myrecipes.model.Recipe
+import androidx.lifecycle.viewModelScope
+import com.example.myrecipes.data.local.RecipeEntity
+import com.example.myrecipes.data.repository.RecipeRepository
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
-class RecipeViewModel : ViewModel() {
+class RecipeViewModel(
+    private val repository: RecipeRepository
+) : ViewModel() {
 
-    private var nextId = 1
+    val recipes = repository.recipes.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = emptyList()
+    )
 
-    var recipes = mutableStateListOf<Recipe>()
-        private set
+    fun addRecipe(recipe: RecipeEntity) {
 
-    init {
-
-        recipes.add(
-            Recipe(
-                id = nextId++,
-                title = "Борщ",
-                ingredients = "Буряк, картопля, м'ясо",
-                instructions = "Варити 40 хв",
-                cookingTime = 40,
-                difficulty = "Середньо"
-            )
-        )
-    }
-
-    fun addRecipe(recipe: Recipe) {
-
-        recipes.add(
-            recipe.copy(id = nextId++)
-        )
-    }
-
-    fun deleteRecipe(id: Int) {
-
-        recipes.removeIf {
-            it.id == id
+        viewModelScope.launch {
+            repository.addRecipe(recipe)
         }
     }
 
-    fun getRecipeById(id: Int): Recipe? {
+    fun updateRecipe(recipe: RecipeEntity) {
 
-        return recipes.find {
-            it.id == id
+        viewModelScope.launch {
+            repository.updateRecipe(recipe)
         }
     }
 
-    fun updateRecipe(updatedRecipe: Recipe) {
+    fun deleteRecipe(recipe: RecipeEntity) {
 
-        val index = recipes.indexOfFirst {
-            it.id == updatedRecipe.id
-        }
-
-        if (index != -1) {
-            recipes[index] = updatedRecipe
+        viewModelScope.launch {
+            repository.deleteRecipe(recipe)
         }
     }
+
+    fun getRecipeById(id: Int) =
+        repository.getRecipeById(id)
 }
